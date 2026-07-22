@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <style>
-  body {
+  /* Жестко заливаем весь экран темным цветом, убираем любые отступы */
+  html, body {
     margin: 0;
     padding: 0;
     background-color: #0b0f19;
@@ -12,13 +13,17 @@
     justify-content: center;
     align-items: center;
     height: 100vh;
+    width: 100vw;
     overflow: hidden;
+    user-select: none; 
   }
   
   .presentation-wrapper {
     position: relative;
     width: 1280px;
     height: 720px;
+    background-color: #0b0f19;
+    overflow: hidden;
   }
 
   .slide-container {
@@ -27,13 +32,15 @@
     left: 0;
     width: 100%;
     height: 100%;
-    border: 1px solid #374151;
-    border-radius: 12px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    border-radius: 0;
+    background-color: #0b0f19;
     overflow: hidden;
     opacity: 0; 
     transition: opacity 0.8s ease-in-out; 
     box-sizing: border-box;
+    border: none;
+    outline: none;
+    box-shadow: none;
   }
 
   .slide-container.active-slide {
@@ -46,6 +53,7 @@
     background-image: url('bg.jpg'), url('bg.png'), url('bg.jpeg'), url('bg.svg'); 
     background-size: cover;
     background-position: center right; 
+    background-color: #0b0f19;
   }
 
   .text-box {
@@ -113,9 +121,22 @@
 
   /* ================= СТИЛИ 2 СЛАЙДА ================= */
   #slide2 {
-    background-image: url('bg3.svg'), url('bg3.png'), url('bg3.jpg'); 
-    background-size: cover;
-    background-position: center; 
+    background-color: #0b0f19;
+  }
+
+  /* 
+    ЕГО ВЕЛИЧЕСТВО CSS SCALE: 
+    Растягиваем картинку до 102% и сдвигаем на -1% во все стороны. 
+    Это гарантированно перекрывает любые субпиксельные зазоры браузера по периметру!
+  */
+  .bg-image {
+    position: absolute;
+    top: -1%;
+    left: -1%;
+    width: 102%;
+    height: 102%;
+    object-fit: fill;
+    z-index: 1;
   }
 
   .text-block {
@@ -124,11 +145,11 @@
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: 0.3px;
+    z-index: 2; 
   }
 
-  /* Заголовок слайда (сверху, по центру) */
   #slide2-title {
-    top: 35px; /* Отступ сверху */
+    top: 16px; 
     width: 100%;
     text-align: center;
     font-size: 32px;
@@ -167,13 +188,14 @@
 
     <!-- СЛАЙД 2 -->
     <div class="slide-container" id="slide2">
+      <!-- Растягиваем тег img чуть шире контейнера, чтобы убрать артефакты рендеринга -->
+      <img src="bg3.svg" class="bg-image" alt="Background">
       <div class="text-block" id="slide2-title"></div>
     </div>
 
   </div>
 
   <script>
-    // ================= ЛОГИКА 1 СЛАЙДА =================
     const lines = [
       "Screening is easy. Defending it isn't.",
       `A green checkmark means nothing
@@ -212,7 +234,6 @@ without proof.`,
       }
     }
 
-    // ================= ЛОГИКА 2 СЛАЙДА =================
     const titleText = "Unified, Real-Time Sanction Risk Search — All in One Place";
     const typingSpeed2 = 35;
 
@@ -242,27 +263,60 @@ without proof.`,
     }
 
     function startSlide2() {
-      // Печатаем только заголовок сверху
       typeText2('slide2-title', titleText, 400, () => {
-        // Оставляем мигающий курсор в конце заголовка
         document.getElementById('slide2-title').innerHTML = titleText + '<span class="cursor cursor-slide2"></span>';
       });
     }
 
-    // ================= ТАЙМЛАЙН ПРЕЗЕНТАЦИИ =================
-    
     setTimeout(typeWriter1, 1000);
 
-    // Переключение через 5 секунд после старта (6000ms от загрузки)
-    setTimeout(() => {
-      const slide1 = document.getElementById('slide1');
-      const slide2 = document.getElementById('slide2');
-      
-      slide1.classList.remove('active-slide');
-      slide2.classList.add('active-slide');
+    let currentSlide = 1;
+    let slide2Started = false;
+    let autoTransitionTimer;
 
-      setTimeout(startSlide2, 800);
-    }, 6000); 
+    function goToSlide2() {
+      if (currentSlide === 1) {
+        document.getElementById('slide1').classList.remove('active-slide');
+        document.getElementById('slide2').classList.add('active-slide');
+        currentSlide = 2;
+        
+        if (!slide2Started) {
+          setTimeout(startSlide2, 800);
+          slide2Started = true;
+        }
+      }
+    }
+
+    autoTransitionTimer = setTimeout(() => {
+      if (currentSlide === 1) {
+        goToSlide2();
+      }
+    }, 6000);
+
+    function nextSlide() {
+      clearTimeout(autoTransitionTimer);
+      goToSlide2();
+    }
+
+    function prevSlide() {
+      clearTimeout(autoTransitionTimer);
+      if (currentSlide === 2) {
+        document.getElementById('slide2').classList.remove('active-slide');
+        document.getElementById('slide1').classList.add('active-slide');
+        currentSlide = 1;
+      }
+    }
+
+    document.addEventListener('click', nextSlide);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
   </script>
 </body>
 </html>
