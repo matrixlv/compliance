@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #0b0f19;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  .presentation-wrapper {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+  }
+
+  .slide-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #374151;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    opacity: 0; 
+    transition: opacity 0.8s ease-in-out; 
+    box-sizing: border-box;
+  }
+
+  .slide-container.active-slide {
+    opacity: 1;
+    z-index: 10;
+  }
+
+  /* ================= СТИЛИ 1 СЛАЙДА ================= */
+  #slide1 {
+    background-image: url('bg.jpg'), url('bg.png'), url('bg.jpeg'), url('bg.svg'); 
+    background-size: cover;
+    background-position: center right; 
+  }
+
+  .text-box {
+    position: absolute;
+    left: 0;
+    top: 40%;
+    transform: translateY(-50%);
+    width: 780px;
+    height: 580px;
+    z-index: 2;
+    padding: 40px 50px;
+    background: rgba(11, 15, 25, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%),
+                        linear-gradient(to right, black 72%, transparent 100%);
+    -webkit-mask-composite: intersect;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%),
+                linear-gradient(to right, black 72%, transparent 100%);
+    mask-composite: intersect;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .typewriter-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .line {
+    font-size: 32px;
+    line-height: 1.35;
+    color: #f3f4f6;
+    font-weight: 500;
+    position: relative;
+    padding-left: 45px;
+    white-space: pre-wrap;
+    height: 90px;
+    box-sizing: border-box;
+  }
+
+  .line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 26px;
+    height: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='2,2 22,12 2,12' fill='%232e6f40'/%3E%3Cpolygon points='2,12 22,12 2,22' fill='%234caf50'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .line.active-line::before {
+    opacity: 1;
+  }
+
+  /* ================= СТИЛИ 2 СЛАЙДА ================= */
+  #slide2 {
+    background-image: url('bg3.svg'), url('bg3.png'), url('bg3.jpg'); 
+    background-size: cover;
+    background-position: center; 
+  }
+
+  .text-block {
+    position: absolute;
+    color: #f3f4f6;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.3px;
+  }
+
+  /* Заголовок слайда (сверху, по центру) */
+  #slide2-title {
+    top: 35px; /* Отступ сверху */
+    width: 100%;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  /* ================= ОБЩИЙ КУРСОР ================= */
+  .cursor {
+    display: inline-block;
+    background-color: #10b981;
+    animation: blink 1s step-end infinite;
+  }
+  
+  .cursor-slide1 { width: 3px; height: 34px; vertical-align: text-bottom; margin-left: 3px; }
+  .cursor-slide2 { width: 3px; height: 1.1em; vertical-align: text-bottom; margin-left: 4px; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="presentation-wrapper">
+    
+    <!-- СЛАЙД 1 -->
+    <div class="slide-container active-slide" id="slide1">
+      <div class="text-box">
+        <ul class="typewriter-list">
+          <li class="line" id="line0"></li>
+          <li class="line" id="line1"></li>
+          <li class="line" id="line2"></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 2 -->
+    <div class="slide-container" id="slide2">
+      <div class="text-block" id="slide2-title"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= ЛОГИКА 1 СЛАЙДА =================
+    const lines = [
+      "Screening is easy. Defending it isn't.",
+      `A green checkmark means nothing
+without proof.`,
+      "Stop guessing. Start proving."
+    ];
+
+    const typingSpeed1 = 32;
+    let lineIndex = 0;
+    let charIndex1 = 0;
+
+    function typeWriter1() {
+      if (lineIndex < lines.length) {
+        const currentLineEl = document.getElementById(`line${lineIndex}`);
+        currentLineEl.classList.add("active-line");
+
+        if (charIndex1 === 0) {
+          currentLineEl.innerHTML = '<span class="cursor cursor-slide1"></span>';
+        }
+
+        const currentText = lines[lineIndex];
+        
+        if (charIndex1 < currentText.length) {
+          const cursorHTML = '<span class="cursor cursor-slide1"></span>';
+          currentLineEl.innerHTML = currentText.substring(0, charIndex1 + 1) + cursorHTML;
+          charIndex1++;
+          
+          let randomDelay = typingSpeed1 + (Math.random() * 25 - 12);
+          setTimeout(typeWriter1, randomDelay);
+        } else {
+          currentLineEl.innerHTML = currentText;
+          lineIndex++;
+          charIndex1 = 0;
+          setTimeout(typeWriter1, 450);
+        }
+      }
+    }
+
+    // ================= ЛОГИКА 2 СЛАЙДА =================
+    const titleText = "Unified, Real-Time Sanction Risk Search — All in One Place";
+    const typingSpeed2 = 35;
+
+    function typeText2(elementId, text, delay, onComplete) {
+      setTimeout(() => {
+        const el = document.getElementById(elementId);
+        let charIndex = 0;
+        
+        function type() {
+          if (charIndex < text.length) {
+            const currentText = text.substring(0, charIndex + 1);
+            el.innerHTML = currentText + '<span class="cursor cursor-slide2"></span>';
+            charIndex++;
+            
+            let randomDelay = typingSpeed2 + (Math.random() * 25 - 10);
+            setTimeout(type, randomDelay);
+          } else {
+            el.innerHTML = text; 
+            if (onComplete) onComplete();
+          }
+        }
+        
+        el.innerHTML = '<span class="cursor cursor-slide2"></span>';
+        setTimeout(type, 300);
+        
+      }, delay);
+    }
+
+    function startSlide2() {
+      // Печатаем только заголовок сверху
+      typeText2('slide2-title', titleText, 400, () => {
+        // Оставляем мигающий курсор в конце заголовка
+        document.getElementById('slide2-title').innerHTML = titleText + '<span class="cursor cursor-slide2"></span>';
+      });
+    }
+
+    // ================= ТАЙМЛАЙН ПРЕЗЕНТАЦИИ =================
+    
+    setTimeout(typeWriter1, 1000);
+
+    // Переключение через 5 секунд после старта (6000ms от загрузки)
+    setTimeout(() => {
+      const slide1 = document.getElementById('slide1');
+      const slide2 = document.getElementById('slide2');
+      
+      slide1.classList.remove('active-slide');
+      slide2.classList.add('active-slide');
+
+      setTimeout(startSlide2, 800);
+    }, 6000); 
+  </script>
+</body>
+</html>
